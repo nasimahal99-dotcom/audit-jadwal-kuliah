@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const { test, expect } = require("@playwright/test");
 
-const TARGET_URL = "https://jadwal-kuliah.pages.dev";
+const TARGET_URL = process.env.AUDIT_TARGET_URL || "https://jadwalkuliah.xyz";
 
 // Daftar istilah teknis/koding yang tidak boleh muncul di teks antarmuka pengguna
 const BANNED_JARGON_RE =

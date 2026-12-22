@@ -1,0 +1,13 @@
+{
+  "name": "audit-jadwal-kuliah",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Audit otomatis terjadwal (OWASP ZAP passive scan + Playwright) untuk https://jadwal-kuliah.pages.dev",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}

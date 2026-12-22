@@ -1,0 +1,67 @@
+name: Audit Otomatis Jadwal Kuliah
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Setiap Senin pukul 01:00 UTC (04:00 KSA / 08:00 WIB)
+    - cron: "0 1 * * 1"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  cek-keamanan:
+    name: Cek Keamanan Pasif (OWASP ZAP)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositori audit
+        uses: actions/checkout@v4
+
+      - name: Pemindaian pasif produksi (aman tanpa serangan aktif)
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: "https://jadwal-kuliah.pages.dev"
+          fail_action: false
+          allow_issue_writing: true
+          issue_title: "Laporan Audit Keamanan — Jadwal Kuliah"
+          artifact_name: "zap-security-report"
+
+  cek-fungsi:
+    name: Cek Fungsi, Konsol & Tampilan Mobile (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositori audit
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Pasang dependensi
+        run: npm install
+
+      - name: Pasang Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Jalankan audit fungsi & tampilan (Desktop + iPhone 390x844)
+        run: npx playwright test
+
+      - name: Unggah laporan HTML Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+
+      - name: Unggah screenshot hasil uji
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-screenshots
+          path: |
+            screenshots/
+            test-results/
+          retention-days: 30
